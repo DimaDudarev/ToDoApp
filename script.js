@@ -1,4 +1,5 @@
 const taskInput = document.querySelector(".todo-input input");
+const searchInput = document.querySelector(".search input");
 const addBtn = document.querySelector(".add-btn");
 const deleteAllBtn = document.querySelector(".delete-btn");
 const tasksList = document.querySelector(".tasks-list");
@@ -29,6 +30,16 @@ function tasksChanged() {
     saveTasks();
 }
 
+// Hide the tasks that don't contain the search text. They stay in the list and stay saved
+function filterTasks() {
+    const search = searchInput.value.trim().toLowerCase();
+
+    for (const li of tasksList.children) {
+        const title = li.querySelector("span").textContent.toLowerCase();
+        li.hidden = !title.includes(search);
+    }
+}
+
 // Build the same HTML structure that the tasks in index.html use
 function createTask(title) {
     const li = document.createElement("li");
@@ -56,6 +67,9 @@ function addTask() {
 
     tasksList.append(createTask(title));
     taskInput.value = "";
+    // Clear the search so the new task is never hidden by it
+    searchInput.value = "";
+    filterTasks();
     taskInput.focus();
     tasksChanged();
 }
@@ -66,6 +80,8 @@ taskInput.addEventListener("keydown", (event) => {
     // isComposing: Enter is only confirming a character in some keyboards (e.g. Japanese)
     if (event.key === "Enter" && !event.isComposing) addTask();
 });
+
+searchInput.addEventListener("input", filterTasks);
 
 // One listener on the list handles every delete button, including ones added later
 tasksList.addEventListener("click", (event) => {
@@ -83,3 +99,4 @@ deleteAllBtn.addEventListener("click", () => {
 
 loadTasks();
 updateTotal();
+filterTasks();
